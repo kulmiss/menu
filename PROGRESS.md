@@ -1,6 +1,15 @@
-# Progress — Suspended-restaurant banner (29 Nov 2026)
+# Progress — Hide Import & export when off (29 Nov 2026)
 
-📍 Now: PR feat/suspended-banner (off develop).
+📍 Now: PR feat/hide-import-when-off (off develop).
+
+- Owner: when the Import & export feature is switched off, the sidebar item still showed an "Upgrade" badge; they want it to disappear instead (like Team).
+- `sidebar-data.ts`: added `hideWhenOff: true` to the `nav.import` item (`feature: 'import_export'`). The sidebar logic already drops `hideWhenOff` items whose feature is off (QUESTIONS #263), the same path Team uses; previously import fell through to the `locked` → "Upgrade" badge (QUESTIONS #184).
+- Trade-off: lower plans no longer see Import & export as an "Upgrade" upsell — off means gone, on means a normal link. That's the owner's explicit choice.
+- Test added to `use-sidebar-data.test` (import disappears when `import_export:false`, not merely badged). Frontend-only, tsc/eslint/prettier clean.
+
+# Earlier: Suspended-restaurant banner (29 Nov 2026)
+
+📍 PR feat/suspended-banner (off develop); merged as #198.
 
 - The owner reported the Appearance colour controls were "not clickable". Root cause (confirmed with the owner): they had **suspended** that restaurant, which makes the whole admin read-only (`allows_writes=false` → every edit control disabled). Not a layout bug.
 - The problem was there was **no on-screen reason**: `SubscriptionState::showsBanner()` excludes `Suspended`, so the server sends `shows_banner=false` and the owner saw nothing. (`subscriptionState()` maps a suspended/blocked tenant to `SubscriptionState::Suspended`.)
