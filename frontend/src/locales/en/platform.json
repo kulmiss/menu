@@ -1550,9 +1550,12 @@
     "landing1_hint": "The first design (the one live until now).",
     "landing2": "Landing 2",
     "landing2_hint": "The new design: bold blocks, all menu styles, live prices.",
+    "landing3": "Landing 3",
+    "landing3_hint": "A minimal design: a quiet hero and one clean pricing section.",
     "saved": "The home page now shows {{name}}.",
     "view_home": "Open the home page",
-    "view_landing2": "Preview Landing 2"
+    "view_landing2": "Preview Landing 2",
+    "view_landing3": "Preview Landing 3"
   },
   "landing2_editor": {
     "hint": "The new home page design, in English and Amharic. Switch any part off, change any text, and manage the real restaurants, payment methods, numbers and the demo video.",

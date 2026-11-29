@@ -73,14 +73,17 @@ class SiteController extends Controller
         return [self::DEMO, ...array_values(self::STYLE_DEMOS)];
     }
 
-    /** The home page designs the Super Admin can pick (owner, 2026-11-22). */
-    public const HOME_DESIGNS = ['landing1', 'landing2'];
+    /** The home page designs the Super Admin can pick (owner, 2026-11-22; Landing 3 added 2026-11-29). */
+    public const HOME_DESIGNS = ['landing1', 'landing2', 'landing3'];
 
-    /** The home page: Landing 1, or Landing 2 once the Super Admin picks it. */
+    /** The home page: Landing 1, or Landing 2 / Landing 3 once the Super Admin picks it. */
     public function home(): View|SymfonyResponse
     {
         if (PlatformSettings::get('home_design') === 'landing2') {
             return $this->landing2Page('en', true);
+        }
+        if (PlatformSettings::get('home_design') === 'landing3') {
+            return $this->landing3Page('en', true);
         }
 
         return view('site.landing', $this->landing(LandingTexts::resolver()));
@@ -107,6 +110,28 @@ class SiteController extends Controller
     public function landing2(): View|SymfonyResponse
     {
         return $this->landing2Page('en', false);
+    }
+
+    /** Landing 3 ("Minimal") at /landing3, to look at before it is the home page (always noindex). */
+    public function landing3(): View|SymfonyResponse
+    {
+        return $this->landing3Page('en', false);
+    }
+
+    /**
+     * Landing 3 ("Minimal", owner 2026-11-29): a quiet hero and one dark pricing
+     * band, reusing the shared landing content and the live plans. English only
+     * for now; it becomes the home page when the Super Admin picks 'landing3'.
+     */
+    private function landing3Page(string $locale, bool $isHome): SymfonyResponse
+    {
+        $t = LandingTexts::resolver($locale);
+
+        return response(view('site.landing3', [
+            ...$this->landing($t, $locale),
+            'isHome' => $isHome,
+            'locale' => $locale,
+        ])->render());
     }
 
     /** Landing 2 in Amharic at /am/landing2 (always noindex). */

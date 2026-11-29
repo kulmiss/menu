@@ -33,6 +33,8 @@ Route::withoutMiddleware($cookieFree)->group(function () {
     Route::get('/', [SiteController::class, 'home']);
     // The new home page design, to look at before the Super Admin picks it (owner, 2026-11-22).
     Route::get('/landing2', [SiteController::class, 'landing2']);
+    // Landing 3 ("Minimal"), to look at before the Super Admin picks it (owner, 2026-11-29).
+    Route::get('/landing3', [SiteController::class, 'landing3']);
     // Landing 2 in Amharic (owner, 2026-11-22): /am/landing2 always, /am once it is the home page.
     Route::get('/am', [SiteController::class, 'homeAm']);
     Route::get('/am/landing2', [SiteController::class, 'landing2Am']);
