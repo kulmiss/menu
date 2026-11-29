@@ -772,14 +772,15 @@ describe('AppearancePage tabs', () => {
       .element(screen.getByRole('tab', { name: 'Look' }))
       .toBeVisible()
     const phone = frame(screen).parentElement as HTMLElement
-    // On a computer the phone caps its height to the viewport, so the whole
-    // preview stays in view instead of scrolling off the bottom.
-    expect(phone.className).toContain('100dvh-14rem')
-    // Its column pins near the top and holds still beside the settings (a
-    // fixed sidebar) rather than scrolling away.
+    // On a computer the phone fills the pane height (capped at its natural size)
+    // instead of a fixed 640px, so the whole preview fits the screen.
+    expect(phone.className).toContain('lg:flex-1')
+    // Its column is a pinned, full-height sidebar that holds still beside the
+    // settings rather than scrolling away.
     const column = phone.closest('[class*="lg:sticky"]')
     expect(column).not.toBeNull()
     expect(column?.className).toContain('lg:top-6')
+    expect(column?.className).toContain('lg:h-[calc(100dvh-3rem)]')
     expect(column?.className).toContain('lg:self-start')
   })
 

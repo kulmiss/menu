@@ -670,7 +670,10 @@ function AppearanceForm({ initial }: { initial: Appearance }) {
 
       <div
         className={cn(
-          'lg:sticky lg:top-6 lg:block lg:self-start',
+          // On a computer the preview is a pinned sidebar that fills the screen
+          // height, so the whole phone stays in view and holds still while the
+          // settings on the left scroll past it — even on the long Look tab.
+          'lg:sticky lg:top-6 lg:block lg:h-[calc(100dvh-3rem)] lg:self-start',
           showPreview ? 'block' : 'hidden'
         )}
       >
@@ -680,10 +683,7 @@ function AppearanceForm({ initial }: { initial: Appearance }) {
           onScheme={setScheme}
           title={t('appearance.preview')}
           hint={t('appearance.preview_hint')}
-          // On a computer the whole preview (switches, phone, buttons) fits the
-          // screen height, so it pins like a fixed sidebar and never scrolls —
-          // even on the long Look tab. The phone shrinks to make room.
-          frameClassName='lg:h-[min(640px,calc(100dvh-14rem))]'
+          fill
         />
       </div>
     </div>
