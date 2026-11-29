@@ -31,6 +31,8 @@ return [
         // When no free plan is offered, "Free to start" would not be true.
         'headline_paid' => 'Your menu on every phone.',
         'subline' => 'Guests scan a QR code and see your menu. Change prices any time, from your phone.',
+        // Landing 3's hero price note, e.g. "From $29 / month" (owner, 2026-11-29).
+        'from' => 'From :price',
         'demo' => 'See a demo menu',
         'trust' => [
             'free' => 'Free plan forever',
