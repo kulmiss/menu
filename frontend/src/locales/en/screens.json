@@ -772,6 +772,7 @@
     "grace": "Your subscription has expired. Renew by {{date}} to keep editing.",
     "read_only": "Your subscription has expired. The admin is read-only until you renew; the menu goes offline on {{date}}.",
     "unavailable": "Your subscription has expired and your menu is offline. Renew to bring it back.",
+    "suspended": "This restaurant is suspended. Editing is turned off and the menu is offline for guests. Contact support to restore it.",
     "pending": "Your account is waiting for approval. You can set up your menu now; guests can see it once it is approved."
   },
   "no_restaurant": {
