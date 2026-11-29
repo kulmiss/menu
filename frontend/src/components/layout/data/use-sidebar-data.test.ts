@@ -23,6 +23,14 @@ describe('sidebar navigation', () => {
     expect(off).not.toContain('nav.team')
   })
 
+  it('removes Import & export entirely when the feature is off, not badged "Upgrade"', () => {
+    expect(titles('owner')).toContain('nav.import')
+    const off = filterNav(sidebarData.navGroups, 'owner', (k) => k, {
+      import_export: false,
+    }).flatMap((g) => g.items.map((i) => i.title))
+    expect(off).not.toContain('nav.import')
+  })
+
   it('hides Branches when the plan allows only one branch', () => {
     const titlesAt = (limit: number | null) =>
       filterNav(sidebarData.navGroups, 'owner', (k) => k, {}, limit).flatMap(

@@ -66,6 +66,9 @@ export const sidebarData: SidebarData = {
           title: 'nav.import',
           url: '/admin/import',
           feature: 'import_export',
+          // Owner's choice (29 Nov): when Import & export is switched off, drop
+          // it from the menu entirely rather than badging it "Upgrade".
+          hideWhenOff: true,
           icon: FileSpreadsheet,
           roles: ['owner', 'manager'],
         },
