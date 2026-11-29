@@ -1,6 +1,15 @@
-# Progress — Appearance page as tabs (26 Nov 2026)
+# Progress — Suspended-restaurant banner (29 Nov 2026)
 
-📍 Now: PR feat/appearance-tabs (off develop), CI running
+📍 Now: PR feat/suspended-banner (off develop).
+
+- The owner reported the Appearance colour controls were "not clickable". Root cause (confirmed with the owner): they had **suspended** that restaurant, which makes the whole admin read-only (`allows_writes=false` → every edit control disabled). Not a layout bug.
+- The problem was there was **no on-screen reason**: `SubscriptionState::showsBanner()` excludes `Suspended`, so the server sends `shows_banner=false` and the owner saw nothing. (`subscriptionState()` maps a suspended/blocked tenant to `SubscriptionState::Suspended`.)
+- Fix (frontend-only, to stay green — backend CI is currently red on an unrelated Symfony `composer audit` CVE): `SubscriptionBanner` now also renders when `state === 'suspended'`, and a new `subscription.suspended` text explains it ("This restaurant is suspended. Editing is turned off and the menu is offline for guests. Contact support to restore it."). The banner is in `authenticated-layout`, so it shows on **every** admin page. New `subscription-banner.test` covers suspended / read-only / fine (fails before, passes after). Blocked tenants are unaffected (they still get the full-screen card, not the admin).
+- The cleaner home for this is backend `showsBanner()` adding `Suspended`; left for a backend PR that can also clear the pre-existing Symfony CVEs so backend CI goes green.
+
+# Earlier: Appearance page as tabs (26 Nov 2026)
+
+📍 PR feat/appearance-tabs (off develop), CI running
 
 - The owner said the Appearance page was crowded and asked tabs or sidebar; showed a mockup, they chose tabs. Reorganised the five sections (Look, Layout, Colours & font, Logo & banner, What guests see) from a stack of collapsible cards into **tabs** — one at a time, live preview always beside (QUESTIONS #271).
 - Each tab shows a dot for unsaved changes / errors; a save error opens its tab. Dropped the step-bar, expand/collapse-all and the open-state memory. Settings/saving/preview unchanged; net −81 lines.
