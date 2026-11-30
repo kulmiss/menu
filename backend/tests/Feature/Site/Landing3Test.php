@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Plan;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 
 /*
@@ -24,6 +25,25 @@ it('shows Landing 3 at /landing3 as a noindex preview with the live prices', fun
     // No public plans: no prices band (never made-up prices).
     DB::table('plans')->update(['is_public' => false]);
     expect($this->get('/landing3')->getContent())->not->toContain('id="pricing"');
+});
+
+it('is English only, whatever the site language, and puts the language back (owner, 2026-11-29)', function () {
+    // Landing 3 is English only for now. Like Landing 2, it must render its own
+    // language no matter the current site language, then restore it. Before the
+    // fix the locale argument was dropped and the page was never pinned, so an
+    // Amharic site language leaked Amharic pricing words into /landing3.
+    $paid = Plan::where('is_public', true)->where('is_active', true)->where('price_minor', '>', 0)->orderBy('sort')->first();
+    expect($paid)->not->toBeNull();
+    $paid->forceFill(['price_minor' => 123_400, 'interval' => 'month'])->save();
+
+    App::setLocale('am');
+    $html = $this->get('/landing3')->assertOk()->getContent();
+    // English per-suffix shows; the Amharic one ('/ በወር') must not leak in.
+    expect($html)->toContain(__('landing.pricing.per.month', [], 'en'))
+        ->not->toContain(__('landing.pricing.per.month', [], 'am'));
+    // The page puts the language back after itself.
+    expect(App::getLocale())->toBe('am');
+    App::setLocale('en');
 });
 
 it('keeps the current home page until the Super Admin picks Landing 3, and switches back', function () {
