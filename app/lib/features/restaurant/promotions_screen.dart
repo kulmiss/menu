@@ -116,6 +116,13 @@ class _PromotionSheetState extends ConsumerState<_PromotionSheet> {
   late String? _ends = widget.promotion?.sn('ends_at');
   bool _busy = false;
 
+  @override
+  void dispose() {
+    _title.dispose();
+    _body.dispose();
+    super.dispose();
+  }
+
   Future<String?> _pick(String? current) async {
     final now = DateTime.now();
     final d = await showDatePicker(
@@ -333,6 +340,12 @@ class _PricePeriodEditorState extends ConsumerState<PricePeriodEditor> {
     for (final i in widget.period?.list('items') ?? <J>[]) {...i.m},
   ];
   bool _busy = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
 
   Future<void> _time(bool start) async {
     final p = (start ? _start : _end).split(':');
