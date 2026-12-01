@@ -43,6 +43,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   bool _busy = false;
 
   @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = ref.watch(sessionProvider);
     final me = s.me!;
@@ -191,6 +198,14 @@ class _PasswordScreenState extends ConsumerState<PasswordScreen> {
   bool _busy = false;
 
   @override
+  void dispose() {
+    _current.dispose();
+    _new.dispose();
+    _again.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l = context.l;
     return Scaffold(
@@ -260,7 +275,7 @@ class _PasswordScreenState extends ConsumerState<PasswordScreen> {
 
 Future<String?> askPassword(BuildContext context) async {
   final c = TextEditingController();
-  return showDialog<String>(
+  final result = await showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(ctx.l.confirmPasswordTitle),
@@ -277,6 +292,8 @@ Future<String?> askPassword(BuildContext context) async {
       ],
     ),
   );
+  c.dispose();
+  return result;
 }
 
 /// Two-step sign-in: turn on (QR + key, then a code), recovery codes, turn off.
@@ -294,6 +311,12 @@ class _TwoFactorScreenState extends ConsumerState<TwoFactorScreen> {
   List<String>? _codes;
   final _code = TextEditingController();
   String? _error;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {

@@ -22,7 +22,7 @@ class AppSettingsScreen extends ConsumerStatefulWidget {
 class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
   Future<String?> _askPin() async {
     final c = TextEditingController();
-    return showDialog<String>(
+    final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(ctx.l.setPin),
@@ -40,6 +40,8 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
         ],
       ),
     );
+    c.dispose();
+    return result;
   }
 
   @override

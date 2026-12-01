@@ -406,6 +406,12 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _bio());
   }
 
+  @override
+  void dispose() {
+    _pin.dispose();
+    super.dispose();
+  }
+
   Future<void> _bio() async {
     final lock = ref.read(appLockProvider);
     if (lock.biometrics && await ref.read(appLockProvider.notifier).canUseBiometrics() && mounted) {

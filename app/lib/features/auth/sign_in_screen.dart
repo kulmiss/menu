@@ -147,6 +147,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         ],
       ),
     );
+    c.dispose();
     if (v != null && v.isNotEmpty) {
       ref.read(apiProvider).setServer(v);
       await ref.read(tokenStoreProvider).write('server', v);

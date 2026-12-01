@@ -118,6 +118,9 @@ Future<void> editBranch(BuildContext context, WidgetRef ref, J? branch) async {
     'maps_url': maps.text.trim().isEmpty ? null : maps.text.trim(),
     if (branch != null && !branch.b('is_default')) 'is_active': active,
   };
+  for (final ctl in [name, address, phone, maps]) {
+    ctl.dispose();
+  }
   final api = ref.read(apiProvider), container = context.container;
   await runOk(
     context,
@@ -427,15 +430,21 @@ class _Tables extends ConsumerWidget {
         ],
       ),
     );
-    if (ok != true || !context.mounted) return;
+    if (ok != true || !context.mounted) {
+      from.dispose();
+      to.dispose();
+      prefix.dispose();
+      return;
+    }
     final t = ref.read(tenantProvider)!;
+    final data = {'prefix': prefix.text.trim(), 'from': int.tryParse(from.text), 'to': int.tryParse(to.text)};
+    from.dispose();
+    to.dispose();
+    prefix.dispose();
     final api = ref.read(apiProvider), container = context.container;
     await runOk(
       context,
-      () => api.post(
-        tenantPath(t.id, 'branches/$branchId/tables'),
-        data: {'prefix': prefix.text.trim(), 'from': int.tryParse(from.text), 'to': int.tryParse(to.text)},
-      ),
+      () => api.post(tenantPath(t.id, 'branches/$branchId/tables'), data: data),
     );
     container
       ..invalidate(cachedProvider(tenantPath(t.id, 'branches/$branchId/tables')))
