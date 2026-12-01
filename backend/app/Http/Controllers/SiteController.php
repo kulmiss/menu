@@ -125,13 +125,22 @@ class SiteController extends Controller
      */
     private function landing3Page(string $locale, bool $isHome): SymfonyResponse
     {
-        $t = LandingTexts::resolver($locale);
+        // Pin the language for this page only, then put it back (like Landing 2),
+        // so the page's own locale wins over the current site language instead of
+        // leaking it into the shared landing content.
+        $before = app()->getLocale();
+        app()->setLocale($locale);
+        try {
+            $t = LandingTexts::resolver();
 
-        return response(view('site.landing3', [
-            ...$this->landing($t, $locale),
-            'isHome' => $isHome,
-            'locale' => $locale,
-        ])->render());
+            return response(view('site.landing3', [
+                ...$this->landing($t, $locale),
+                'isHome' => $isHome,
+                'locale' => $locale,
+            ])->render());
+        } finally {
+            app()->setLocale($before);
+        }
     }
 
     /** Landing 2 in Amharic at /am/landing2 (always noindex). */
