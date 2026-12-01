@@ -88,6 +88,10 @@
     "suspend": "Suspend",
     "unsuspend": "Lift suspension",
     "suspend_hint": "The menu shows “unavailable” and the team can't make changes. The owner sees the reason.",
+    "block": "Block",
+    "unblock": "Unblock",
+    "blocked": "Blocked",
+    "block_hint": "Stronger than suspend: the public menu returns “not found”, and when the owner signs in the whole admin is replaced by a card showing this reason.",
     "reason": "Reason",
     "restore": "Restore",
     "delete": "Delete restaurant",
@@ -110,6 +114,7 @@
   },
   "features": {
     "branches": "More branches",
+    "team": "Team (invite managers and staff)",
     "promotions": "Promotions",
     "insights": "Insights",
     "import_export": "Import and export",
@@ -141,6 +146,8 @@
     "sold_out": "“Sold out” marks",
     "share": "“Share” button on the menu",
     "print_materials": "Print materials (table tents, posters, stickers)",
+    "tables": "Tables (one QR per table, table cards)",
+    "extra_codes": "Extra QR codes (flyer, poster, window)",
     "signup": "Self sign-up for new restaurants"
   },
   "methods": {
@@ -1026,6 +1033,8 @@
     "title": "Features for the whole platform",
     "hint": "Switch a feature off here to turn it off everywhere — web admin, mobile app, guest menus and the API — whatever the plan or restaurant switches say. Switching it back on restores each plan and restaurant setting.",
     "summary": "{{on}} of {{total}} features on",
+    "search": "Search features…",
+    "no_matches": "No features match “{{q}}”.",
     "groups": {
       "guests": "Guest menu",
       "tools": "Restaurant tools",
@@ -1541,9 +1550,12 @@
     "landing1_hint": "The first design (the one live until now).",
     "landing2": "Landing 2",
     "landing2_hint": "The new design: bold blocks, all menu styles, live prices.",
+    "landing3": "Landing 3",
+    "landing3_hint": "A minimal design: a quiet hero and one clean pricing section.",
     "saved": "The home page now shows {{name}}.",
     "view_home": "Open the home page",
-    "view_landing2": "Preview Landing 2"
+    "view_landing2": "Preview Landing 2",
+    "view_landing3": "Preview Landing 3"
   },
   "landing2_editor": {
     "hint": "The new home page design, in English and Amharic. Switch any part off, change any text, and manage the real restaurants, payment methods, numbers and the demo video.",

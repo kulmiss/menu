@@ -186,6 +186,8 @@ Route::prefix('v1')->middleware('idempotent')->group(function () {
             Route::post('restaurants/{restaurant}/restore', [RestaurantController::class, 'restore'])->whereNumber('restaurant');
             Route::post('restaurants/{restaurant}/suspend', [RestaurantController::class, 'suspend'])->whereNumber('restaurant');
             Route::post('restaurants/{restaurant}/unsuspend', [RestaurantController::class, 'unsuspend'])->whereNumber('restaurant');
+            Route::post('restaurants/{restaurant}/block', [RestaurantController::class, 'block'])->whereNumber('restaurant');
+            Route::post('restaurants/{restaurant}/unblock', [RestaurantController::class, 'unblock'])->whereNumber('restaurant');
             Route::post('restaurants/{restaurant}/approve', [RestaurantController::class, 'approve'])->whereNumber('restaurant');
             Route::post('restaurants/{restaurant}/reject', [RestaurantController::class, 'reject'])->whereNumber('restaurant');
             Route::post('restaurants/{restaurant}/resend-welcome', [RestaurantController::class, 'resendWelcome'])->whereNumber('restaurant')->middleware('throttle:6,1');
@@ -302,13 +304,17 @@ Route::prefix('v1')->middleware('idempotent')->group(function () {
             Route::get('/', [TenantController::class, 'show']);
             Route::get('help', [HelpController::class, 'restaurant']);
 
-            Route::get('members', [TeamController::class, 'index']);
-            Route::patch('members/{member}', [TeamController::class, 'update'])->whereNumber('member');
-            Route::delete('members/{member}', [TeamController::class, 'destroy'])->whereNumber('member');
+            // Team off (owner, 2026-11-24): the Team page and inviting are blocked; members
+            // already on the restaurant keep working (their access is their membership, not these routes).
+            Route::middleware('feature:team')->group(function () {
+                Route::get('members', [TeamController::class, 'index']);
+                Route::patch('members/{member}', [TeamController::class, 'update'])->whereNumber('member');
+                Route::delete('members/{member}', [TeamController::class, 'destroy'])->whereNumber('member');
 
-            Route::get('invitations', [InvitationController::class, 'index']);
-            Route::post('invitations', [InvitationController::class, 'store']);
-            Route::delete('invitations/{invitation}', [InvitationController::class, 'destroy'])->whereNumber('invitation');
+                Route::get('invitations', [InvitationController::class, 'index']);
+                Route::post('invitations', [InvitationController::class, 'store']);
+                Route::delete('invitations/{invitation}', [InvitationController::class, 'destroy'])->whereNumber('invitation');
+            });
 
             Route::patch('account/slug', [AccountController::class, 'updateSlug']);
 
@@ -366,16 +372,16 @@ Route::prefix('v1')->middleware('idempotent')->group(function () {
             Route::post('branches', [BranchController::class, 'store'])->middleware('feature:branches');
             Route::patch('branches/{branch}', [BranchController::class, 'update']);
             Route::delete('branches/{branch}', [BranchController::class, 'destroy']);
-            Route::get('branches/{branch}/tables', [BranchController::class, 'tables']);
-            Route::post('branches/{branch}/tables', [BranchController::class, 'addTables']);
-            Route::delete('tables/{table}', [BranchController::class, 'deleteTable']);
+            Route::get('branches/{branch}/tables', [BranchController::class, 'tables'])->middleware('feature:tables');
+            Route::post('branches/{branch}/tables', [BranchController::class, 'addTables'])->middleware('feature:tables');
+            Route::delete('tables/{table}', [BranchController::class, 'deleteTable'])->middleware('feature:tables');
             Route::get('branches/{branch}/overrides', [BranchController::class, 'overrides']);
             Route::put('branches/{branch}/overrides', [BranchController::class, 'saveOverrides']);
             Route::put('menus/{menu}/branches', [BranchController::class, 'menuBranches']);
-            Route::get('branches/{branch}/table-cards.pdf', [QrCodeController::class, 'tableCards'])->middleware('throttle:exports');
+            Route::get('branches/{branch}/table-cards.pdf', [QrCodeController::class, 'tableCards'])->middleware(['throttle:exports', 'feature:tables']);
 
             Route::get('qr-codes', [QrCodeController::class, 'index']);
-            Route::post('qr-codes', [QrCodeController::class, 'store']);
+            Route::post('qr-codes', [QrCodeController::class, 'store'])->middleware('feature:extra_codes');
             Route::patch('qr-codes/{qr}', [QrCodeController::class, 'update']);
             Route::delete('qr-codes/{qr}', [QrCodeController::class, 'destroy']);
             Route::get('print-materials', [QrCodeController::class, 'printInfo'])->middleware('feature:print_materials');

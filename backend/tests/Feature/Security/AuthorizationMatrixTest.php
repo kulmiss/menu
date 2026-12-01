@@ -23,6 +23,7 @@ const PUBLIC_ROUTES = [
     'GET health', // for uptime monitors: the overall state only (QUESTIONS #233)
     'GET phone/{slug}/{branch?}', // a website demo menu in a phone frame (QUESTIONS #237)
     'GET landing2', // the new home page design, a preview before it is picked (QUESTIONS #251)
+    'GET landing3', // Landing 3 ("Minimal"), a preview before it is picked (QUESTIONS #271; English only)
     'GET am', 'GET am/landing2', // Landing 2 in Amharic (QUESTIONS #253)
     // "Continue with Google" (owner, 2026-11-17): Google's round trip and the new owner's restaurant name.
     'GET auth/google', 'GET auth/google/callback', 'GET api/v1/auth/google/pending', 'POST api/v1/auth/google/finish',

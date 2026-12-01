@@ -492,10 +492,14 @@ describe('Super Admin settings: the legal texts open and close', () => {
     const screen = await render()
     const one = screen.getByRole('radio', { name: /^Landing 1/ })
     const two = screen.getByRole('radio', { name: /^Landing 2/ })
+    const three = screen.getByRole('radio', { name: /^Landing 3/ })
     await expect.element(one).toBeChecked()
     await expect
       .element(screen.getByRole('link', { name: 'Preview Landing 2' }))
       .toHaveAttribute('href', '/landing2')
+    await expect
+      .element(screen.getByRole('link', { name: 'Preview Landing 3' }))
+      .toHaveAttribute('href', '/landing3')
 
     await userEvent.click(two)
     await expect
@@ -513,6 +517,16 @@ describe('Super Admin settings: the legal texts open and close', () => {
       home_design: 'landing1',
     })
     await expect.element(one).toBeChecked()
+
+    // Landing 3 is a third choice, saved the same way.
+    await userEvent.click(three)
+    await expect
+      .poll(() => fake.calls.filter((c) => c.method === 'PUT').length)
+      .toBe(3)
+    expect(fake.calls.filter((c) => c.method === 'PUT')[2].data).toEqual({
+      home_design: 'landing3',
+    })
+    await expect.element(three).toBeChecked()
   })
 
   it('goes back to the saved design when switching fails', async () => {

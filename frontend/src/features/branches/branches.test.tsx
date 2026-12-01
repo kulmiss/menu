@@ -62,7 +62,11 @@ const CODES: QrCodeRow[] = [
 
 let fake: ReturnType<typeof fakeApi>
 
-function render(ui: React.ReactNode) {
+function render(
+  ui: React.ReactNode,
+  features: Record<string, boolean> = {},
+  tenant: Partial<import('@/features/auth/api').Tenant> = {}
+) {
   fake = fakeApi({
     'GET /restaurant/1/branches': { data: { data: BRANCHES } },
     'GET /restaurant/1/menus': {
@@ -136,7 +140,9 @@ function render(ui: React.ReactNode) {
       },
     },
   })
-  return renderWithQuery(ui, { me: meFixture({ tenants: [tenantFixture()] }) })
+  return renderWithQuery(ui, {
+    me: meFixture({ tenants: [tenantFixture({ features, ...tenant })] }),
+  })
 }
 
 describe('BranchesPage', () => {
@@ -162,6 +168,19 @@ describe('BranchesPage', () => {
       .toEqual({ prefix: 'Table', from: 1, to: 12 })
   })
 
+  it('hides tables when the Super Admin switched them off', async () => {
+    const screen = await render(<BranchesPage />, { tables: false })
+    await expect
+      .element(screen.getByText('localhost/buna-bread/piassa'))
+      .toBeVisible()
+    await expect
+      .element(screen.getByRole('button', { name: '2 tables' }))
+      .not.toBeInTheDocument()
+    await expect
+      .element(screen.getByText(/own menu address and QR code\./))
+      .toBeVisible()
+  })
+
   it('creates a branch with an address made from its name', async () => {
     const screen = await render(<BranchesPage />)
     await userEvent.click(screen.getByRole('button', { name: 'New branch' }))
@@ -183,6 +202,24 @@ describe('BranchesPage', () => {
         slug: 'bole-atlas',
         is_active: true,
       })
+  })
+
+  it('hides "New branch" once the plan\'s branch limit is reached', async () => {
+    // Two branches in the fixture; a limit of 2 means no more are allowed.
+    const screen = await render(<BranchesPage />, {}, { branch_limit: 2 })
+    await expect
+      .element(screen.getByText('localhost/buna-bread/piassa'))
+      .toBeVisible()
+    await expect
+      .element(screen.getByRole('button', { name: 'New branch' }))
+      .not.toBeInTheDocument()
+  })
+
+  it('still shows "New branch" below the limit', async () => {
+    const screen = await render(<BranchesPage />, {}, { branch_limit: 3 })
+    await expect
+      .element(screen.getByRole('button', { name: 'New branch' }))
+      .toBeVisible()
   })
 
   // Bug (2026-11-17): on a phone the branch's details were squeezed into a
@@ -257,5 +294,28 @@ describe('QrCodesPage', () => {
         'href',
         '/api/v1/restaurant/1/branches/1/table-cards.pdf'
       )
+  })
+
+  it('has no table cards when tables are switched off', async () => {
+    const screen = await render(<QrCodesPage />, { tables: false })
+    await expect
+      .element(screen.getByText('Whole restaurant', { exact: true }))
+      .toBeVisible()
+    await expect
+      .element(screen.getByText('Table cards', { exact: true }))
+      .not.toBeInTheDocument()
+    await expect
+      .element(screen.getByRole('link', { name: 'Print table cards' }))
+      .not.toBeInTheDocument()
+  })
+
+  it('hides the Extra code box when extra codes are switched off', async () => {
+    const screen = await render(<QrCodesPage />, { extra_codes: false })
+    await expect
+      .element(screen.getByText('Whole restaurant', { exact: true }))
+      .toBeVisible()
+    await expect
+      .element(screen.getByText('Extra code', { exact: true }))
+      .not.toBeInTheDocument()
   })
 })

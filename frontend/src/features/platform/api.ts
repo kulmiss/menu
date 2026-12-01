@@ -9,6 +9,7 @@ import { type SubscriptionState } from '@/features/auth/api'
 
 export const FEATURES = [
   'branches',
+  'team',
   'promotions',
   'insights',
   'import_export',
@@ -19,6 +20,8 @@ export const FEATURES = [
   'sold_out',
   'share',
   'print_materials',
+  'tables',
+  'extra_codes',
   'style_editorial',
   'style_grid',
   'style_bistro',
@@ -69,6 +72,7 @@ export type Restaurant = {
   /** Self sign-up not finished: 'unverified' or 'pending_approval'. */
   signup_state?: 'unverified' | 'pending_approval' | null
   suspended_reason: string | null
+  blocked_reason: string | null
   plan: { id: number; name: string } | null
   trial_ends_at: string | null
   paid_until: string | null

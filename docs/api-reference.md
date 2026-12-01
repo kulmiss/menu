@@ -4,7 +4,7 @@
 
 Every `/api/v1` endpoint, from the routes. **Who**: who may call it (roles inside a restaurant are checked by each screen's policy). **Feature**: the feature switch it needs (`402 features.<key>` when off). **Limit**: how many requests are allowed. Create/change requests need an `Idempotency-Key` header. Request and answer examples for the app: [mobile-api.md](mobile-api.md).
 
-**294 endpoints.**
+**296 endpoints.**
 
 ## Sign-in and account (web session)
 
@@ -118,9 +118,9 @@ Every `/api/v1` endpoint, from the routes. **Who**: who may call it (roles insid
 | PATCH | `restaurant/{tenant}/branches/{branch}` | restaurant team |  | `restaurant` limiter | Api\Restaurant\BranchController@update |
 | GET | `restaurant/{tenant}/branches/{branch}/overrides` | restaurant team |  | `restaurant` limiter | Api\Restaurant\BranchController@overrides |
 | PUT | `restaurant/{tenant}/branches/{branch}/overrides` | restaurant team |  | `restaurant` limiter | Api\Restaurant\BranchController@saveOverrides |
-| GET | `restaurant/{tenant}/branches/{branch}/table-cards.pdf` | restaurant team |  | `restaurant, exports` limiter | Api\Restaurant\QrCodeController@tableCards |
-| GET | `restaurant/{tenant}/branches/{branch}/tables` | restaurant team |  | `restaurant` limiter | Api\Restaurant\BranchController@tables |
-| POST | `restaurant/{tenant}/branches/{branch}/tables` | restaurant team |  | `restaurant` limiter | Api\Restaurant\BranchController@addTables |
+| GET | `restaurant/{tenant}/branches/{branch}/table-cards.pdf` | restaurant team | `tables` | `restaurant, exports` limiter | Api\Restaurant\QrCodeController@tableCards |
+| GET | `restaurant/{tenant}/branches/{branch}/tables` | restaurant team | `tables` | `restaurant` limiter | Api\Restaurant\BranchController@tables |
+| POST | `restaurant/{tenant}/branches/{branch}/tables` | restaurant team | `tables` | `restaurant` limiter | Api\Restaurant\BranchController@addTables |
 | POST | `restaurant/{tenant}/categories` | restaurant team |  | `restaurant` limiter | Api\Menu\CategoryController@store |
 | POST | `restaurant/{tenant}/categories/reorder` | restaurant team |  | `restaurant` limiter | Api\Menu\CategoryController@reorder |
 | DELETE | `restaurant/{tenant}/categories/{category}` | restaurant team |  | `restaurant` limiter | Api\Menu\CategoryController@destroy |
@@ -142,9 +142,9 @@ Every `/api/v1` endpoint, from the routes. **Who**: who may call it (roles insid
 | GET | `restaurant/{tenant}/insights/report.pdf` | restaurant team | `insights` | `restaurant, exports` limiter | Api\Restaurant\InsightsExportController@pdf |
 | GET | `restaurant/{tenant}/insights/settings` | restaurant team | `insights` | `restaurant` limiter | Api\Restaurant\InsightsExportController@settings |
 | PUT | `restaurant/{tenant}/insights/settings` | restaurant team | `insights` | `restaurant` limiter | Api\Restaurant\InsightsExportController@updateSettings |
-| GET | `restaurant/{tenant}/invitations` | restaurant team |  | `restaurant` limiter | Api\InvitationController@index |
-| POST | `restaurant/{tenant}/invitations` | restaurant team |  | `restaurant` limiter | Api\InvitationController@store |
-| DELETE | `restaurant/{tenant}/invitations/{invitation}` | restaurant team |  | `restaurant` limiter | Api\InvitationController@destroy |
+| GET | `restaurant/{tenant}/invitations` | restaurant team | `team` | `restaurant` limiter | Api\InvitationController@index |
+| POST | `restaurant/{tenant}/invitations` | restaurant team | `team` | `restaurant` limiter | Api\InvitationController@store |
+| DELETE | `restaurant/{tenant}/invitations/{invitation}` | restaurant team | `team` | `restaurant` limiter | Api\InvitationController@destroy |
 | GET | `restaurant/{tenant}/items` | restaurant team |  | `restaurant` limiter | Api\Menu\ItemController@index |
 | POST | `restaurant/{tenant}/items` | restaurant team |  | `restaurant` limiter | Api\Menu\ItemController@store |
 | POST | `restaurant/{tenant}/items/bulk` | restaurant team |  | `restaurant` limiter | Api\Menu\ItemController@bulk |
@@ -158,9 +158,9 @@ Every `/api/v1` endpoint, from the routes. **Who**: who may call it (roles insid
 | PATCH | `restaurant/{tenant}/items/{item}/sold-out` | restaurant team | `sold_out` | `restaurant` limiter | Api\Menu\ItemController@soldOut |
 | POST | `restaurant/{tenant}/media` | restaurant team |  | `restaurant, 30,1` limiter | Api\Menu\MediaController@store |
 | DELETE | `restaurant/{tenant}/media/{media}` | restaurant team |  | `restaurant` limiter | Api\Menu\MediaController@destroy |
-| GET | `restaurant/{tenant}/members` | restaurant team |  | `restaurant` limiter | Api\TeamController@index |
-| DELETE | `restaurant/{tenant}/members/{member}` | restaurant team |  | `restaurant` limiter | Api\TeamController@destroy |
-| PATCH | `restaurant/{tenant}/members/{member}` | restaurant team |  | `restaurant` limiter | Api\TeamController@update |
+| GET | `restaurant/{tenant}/members` | restaurant team | `team` | `restaurant` limiter | Api\TeamController@index |
+| DELETE | `restaurant/{tenant}/members/{member}` | restaurant team | `team` | `restaurant` limiter | Api\TeamController@destroy |
+| PATCH | `restaurant/{tenant}/members/{member}` | restaurant team | `team` | `restaurant` limiter | Api\TeamController@update |
 | GET | `restaurant/{tenant}/menu-pdf` | restaurant team | `pdf_menu` | `restaurant, 20,1` limiter | Api\Restaurant\PdfMenuController@download |
 | GET | `restaurant/{tenant}/menu-requests` | restaurant team |  | `restaurant` limiter | Api\Restaurant\MenuRequestController@index |
 | POST | `restaurant/{tenant}/menu-requests` | restaurant team |  | `restaurant, 6,60` limiter | Api\Restaurant\MenuRequestController@store |
@@ -189,11 +189,11 @@ Every `/api/v1` endpoint, from the routes. **Who**: who may call it (roles insid
 | DELETE | `restaurant/{tenant}/promotions/{promotion}` | restaurant team |  | `restaurant` limiter | Api\Restaurant\PromotionController@destroy |
 | PATCH | `restaurant/{tenant}/promotions/{promotion}` | restaurant team | `promotions` | `restaurant` limiter | Api\Restaurant\PromotionController@update |
 | GET | `restaurant/{tenant}/qr-codes` | restaurant team |  | `restaurant` limiter | Api\Restaurant\QrCodeController@index |
-| POST | `restaurant/{tenant}/qr-codes` | restaurant team |  | `restaurant` limiter | Api\Restaurant\QrCodeController@store |
+| POST | `restaurant/{tenant}/qr-codes` | restaurant team | `extra_codes` | `restaurant` limiter | Api\Restaurant\QrCodeController@store |
 | DELETE | `restaurant/{tenant}/qr-codes/{qr}` | restaurant team |  | `restaurant` limiter | Api\Restaurant\QrCodeController@destroy |
 | PATCH | `restaurant/{tenant}/qr-codes/{qr}` | restaurant team |  | `restaurant` limiter | Api\Restaurant\QrCodeController@update |
 | GET | `restaurant/{tenant}/qr-codes/{qr}.{format}` | restaurant team |  | `restaurant` limiter | Api\Restaurant\QrCodeController@download |
-| DELETE | `restaurant/{tenant}/tables/{table}` | restaurant team |  | `restaurant` limiter | Api\Restaurant\BranchController@deleteTable |
+| DELETE | `restaurant/{tenant}/tables/{table}` | restaurant team | `tables` | `restaurant` limiter | Api\Restaurant\BranchController@deleteTable |
 | GET | `restaurant/{tenant}/tags` | restaurant team |  | `restaurant` limiter | Api\Menu\TagController@index |
 | POST | `restaurant/{tenant}/tags` | restaurant team |  | `restaurant` limiter | Api\Menu\TagController@store |
 | DELETE | `restaurant/{tenant}/tags/{tag}` | restaurant team |  | `restaurant` limiter | Api\Menu\TagController@destroy |
@@ -289,6 +289,7 @@ Every `/api/v1` endpoint, from the routes. **Who**: who may call it (roles insid
 | GET | `super/restaurants/{restaurant}` | Super Admin |  | `super` limiter | Platform\RestaurantController@show |
 | PATCH | `super/restaurants/{restaurant}` | Super Admin |  | `super` limiter | Platform\RestaurantController@update |
 | POST | `super/restaurants/{restaurant}/approve` | Super Admin |  | `super` limiter | Platform\RestaurantController@approve |
+| POST | `super/restaurants/{restaurant}/block` | Super Admin |  | `super` limiter | Platform\RestaurantController@block |
 | PUT | `super/restaurants/{restaurant}/features` | Super Admin |  | `super` limiter | Platform\RestaurantController@features |
 | PUT | `super/restaurants/{restaurant}/follow-up` | Super Admin |  | `super` limiter | Platform\CrmController@followUp |
 | POST | `super/restaurants/{restaurant}/impersonate` | Super Admin |  | `super` limiter | Platform\RestaurantController@impersonate |
@@ -301,6 +302,7 @@ Every `/api/v1` endpoint, from the routes. **Who**: who may call it (roles insid
 | POST | `super/restaurants/{restaurant}/restore` | Super Admin |  | `super` limiter | Platform\RestaurantController@restore |
 | POST | `super/restaurants/{restaurant}/suspend` | Super Admin |  | `super` limiter | Platform\RestaurantController@suspend |
 | PUT | `super/restaurants/{restaurant}/tags` | Super Admin |  | `super` limiter | Platform\CrmController@setTags |
+| POST | `super/restaurants/{restaurant}/unblock` | Super Admin |  | `super` limiter | Platform\RestaurantController@unblock |
 | POST | `super/restaurants/{restaurant}/unsuspend` | Super Admin |  | `super` limiter | Platform\RestaurantController@unsuspend |
 | GET | `super/search` | Super Admin |  | `super, 120,1` limiter | Platform\SearchController |
 | GET | `super/settings` | Super Admin |  | `super` limiter | Platform\PlatformController@settings |

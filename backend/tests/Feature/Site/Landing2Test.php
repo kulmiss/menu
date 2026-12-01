@@ -69,8 +69,9 @@ it('keeps Landing 1 as the home page until the Super Admin picks Landing 2, and 
     expect(DB::table('activity_log')->where('action', 'platform.home_design_changed')->count())->toBe(2);
 });
 
-it('accepts only the two designs, from a Super Admin', function () {
-    $this->actingAs(superAdmin())->putJson(p('settings'), ['home_design' => 'landing3'], idem())->assertInvalid('home_design');
+it('accepts only the known designs, from a Super Admin', function () {
+    // 'landing1', 'landing2' and 'landing3' are the valid designs; anything else is rejected.
+    $this->actingAs(superAdmin())->putJson(p('settings'), ['home_design' => 'landing9'], idem())->assertInvalid('home_design');
     [$owner] = member(Role::Owner);
     $this->actingAs($owner)->putJson(p('settings'), ['home_design' => 'landing2'], idem())->assertNotFound();
     expect(PlatformSettings::get('home_design'))->toBe('landing1');

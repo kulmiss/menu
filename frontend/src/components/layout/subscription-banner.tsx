@@ -9,7 +9,10 @@ import { type Tenant } from '@/features/auth/api'
 export function SubscriptionBanner({ tenant }: { tenant: Tenant }) {
   const { t, i18n } = useTranslation()
   const { state, shows_banner, stage_ends_at } = tenant.subscription
-  if (!shows_banner) return null
+  // A suspended restaurant is read-only with its menu offline, but the server
+  // does not set shows_banner for it, so the owner saw no reason their controls
+  // were disabled. Show the notice on every page for that case too (owner, 29 Nov).
+  if (!shows_banner && state !== 'suspended') return null
 
   const date = stage_ends_at
     ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(

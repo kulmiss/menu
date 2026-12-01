@@ -97,6 +97,7 @@ export function PhonePreview({
   hint,
   controls,
   frameClassName,
+  fill,
 }: {
   src: string
   loading: boolean
@@ -108,9 +109,16 @@ export function PhonePreview({
   controls?: React.ReactNode
   /** Extra classes for the phone (e.g. to fit a full-screen view). */
   frameClassName?: string
+  /**
+   * On large screens, fill the parent's height and let the phone grow to it
+   * (capped at its natural 640px) instead of a fixed 640px. The parent must
+   * have a definite height. Used so the preview can sit in a pinned, full-height
+   * sidebar that never scrolls. Unchanged on small screens.
+   */
+  fill?: boolean
 }) {
   return (
-    <div>
+    <div className={cn(fill && 'lg:flex lg:h-full lg:flex-col')}>
       <div className='mx-auto mb-3 flex w-fit flex-wrap justify-center gap-2'>
         <SchemeSwitch value={scheme} onChange={onScheme} />
         {controls}
@@ -121,6 +129,7 @@ export function PhonePreview({
           scheme === 'dark'
             ? 'border-zinc-700 bg-zinc-900'
             : 'border-zinc-800 bg-background',
+          fill && 'lg:h-auto lg:max-h-[640px] lg:min-h-0 lg:flex-1',
           frameClassName
         )}
       >

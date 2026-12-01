@@ -122,6 +122,7 @@
   "branches": {
     "title": "Branches",
     "description": "Each branch has its own menu address, tables and QR codes. Prices and availability can differ per branch.",
+    "description_no_tables": "Each branch has its own menu address and QR code. Prices and availability can differ per branch.",
     "new": "New branch",
     "edit": "Edit branch",
     "name": "Name",
@@ -771,11 +772,17 @@
     "grace": "Your subscription has expired. Renew by {{date}} to keep editing.",
     "read_only": "Your subscription has expired. The admin is read-only until you renew; the menu goes offline on {{date}}.",
     "unavailable": "Your subscription has expired and your menu is offline. Renew to bring it back.",
+    "suspended": "This restaurant is suspended. Editing is turned off and the menu is offline for guests. Contact support to restore it.",
     "pending": "Your account is waiting for approval. You can set up your menu now; guests can see it once it is approved."
   },
   "no_restaurant": {
     "title": "No restaurant yet",
     "text": "Your account is not part of any restaurant. Ask an owner or manager to invite you, then open the link in the email."
+  },
+  "restaurant_blocked": {
+    "title": "Your restaurant is blocked",
+    "text": "An administrator has blocked this restaurant, so the admin and your public menu are turned off. Please contact support to sort it out.",
+    "reason": "Reason:"
   },
   "impersonation": {
     "viewing_as": "Viewing as {{name}}",

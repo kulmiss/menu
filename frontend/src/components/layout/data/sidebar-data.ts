@@ -66,6 +66,9 @@ export const sidebarData: SidebarData = {
           title: 'nav.import',
           url: '/admin/import',
           feature: 'import_export',
+          // Owner's choice (29 Nov): when Import & export is switched off, drop
+          // it from the menu entirely rather than badging it "Upgrade".
+          hideWhenOff: true,
           icon: FileSpreadsheet,
           roles: ['owner', 'manager'],
         },
@@ -85,6 +88,9 @@ export const sidebarData: SidebarData = {
           url: '/admin/branches',
           icon: MapPin,
           roles: ['owner', 'manager'],
+          // A single-branch plan has nothing to manage here; the address moves to
+          // Restaurant info (owner, 2026-11-24).
+          hideWhenSingleBranch: true,
         },
         {
           title: 'nav.qr_codes',
@@ -103,6 +109,8 @@ export const sidebarData: SidebarData = {
           url: '/admin/team',
           icon: Users,
           roles: ['owner', 'manager'],
+          feature: 'team',
+          hideWhenOff: true,
         },
         {
           title: 'nav.settings',

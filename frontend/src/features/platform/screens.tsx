@@ -1205,7 +1205,7 @@ function HomeDesignCard({
           }}
           className='grid gap-2 sm:grid-cols-2'
         >
-          {(['landing1', 'landing2'] as const).map((k) => (
+          {(['landing1', 'landing2', 'landing3'] as const).map((k) => (
             <Label
               key={k}
               htmlFor={`hd-${k}`}
@@ -1243,6 +1243,17 @@ function HomeDesignCard({
             <a href='/landing2' target='_blank' rel='noopener'>
               <ExternalLink aria-hidden />{' '}
               {t('platform.home_design.view_landing2')}
+            </a>
+          </Button>
+          <Button
+            asChild
+            variant='outline'
+            size='sm'
+            className='min-h-11 sm:min-h-8'
+          >
+            <a href='/landing3' target='_blank' rel='noopener'>
+              <ExternalLink aria-hidden />{' '}
+              {t('platform.home_design.view_landing3')}
             </a>
           </Button>
         </div>
