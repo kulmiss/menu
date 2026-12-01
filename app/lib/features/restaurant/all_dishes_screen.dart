@@ -53,36 +53,39 @@ class _AllDishesScreenState extends ConsumerState<AllDishesScreen> {
     final l = context.l;
     final go = await showDialog<bool>(
       context: context,
-      builder: (c) => StatefulBuilder(
-        builder: (c, set) => AlertDialog(
-          title: Text(l.bulkPriceTitle),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: pct,
-                autofocus: true,
-                keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.]'))],
-                decoration: InputDecoration(labelText: l.bulkPricePercent, helperText: l.bulkPriceHint, suffixText: '%'),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<int>(
-                isExpanded: true,
-                initialValue: round,
-                decoration: InputDecoration(labelText: l.bulkPriceRound),
-                items: [
-                  DropdownMenuItem(value: 0, child: Text(l.noRounding)),
-                  for (final v in [100, 500, 1000]) DropdownMenuItem(value: v, child: Text(formatMoney(v, ''))),
-                ],
-                onChanged: (v) => set(() => round = v ?? 0),
-              ),
+      builder: (c) => DisposeOnPop(
+        controllers: [pct],
+        child: StatefulBuilder(
+          builder: (c, set) => AlertDialog(
+            title: Text(l.bulkPriceTitle),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: pct,
+                  autofocus: true,
+                  keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: true),
+                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[-0-9.]'))],
+                  decoration: InputDecoration(labelText: l.bulkPricePercent, helperText: l.bulkPriceHint, suffixText: '%'),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<int>(
+                  isExpanded: true,
+                  initialValue: round,
+                  decoration: InputDecoration(labelText: l.bulkPriceRound),
+                  items: [
+                    DropdownMenuItem(value: 0, child: Text(l.noRounding)),
+                    for (final v in [100, 500, 1000]) DropdownMenuItem(value: v, child: Text(formatMoney(v, ''))),
+                  ],
+                  onChanged: (v) => set(() => round = v ?? 0),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
+              FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.save)),
             ],
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.save)),
-          ],
         ),
       ),
     );

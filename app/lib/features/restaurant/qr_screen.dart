@@ -52,18 +52,21 @@ class QrScreen extends ConsumerWidget {
             context: context,
             builder: (c) {
               final ctl = TextEditingController();
-              return AlertDialog(
-                title: Text(l.newQr),
-                content: TextField(
-                  controller: ctl,
-                  autofocus: true,
-                  maxLength: 60,
-                  decoration: InputDecoration(labelText: l.qrLabel),
+              return DisposeOnPop(
+                controllers: [ctl],
+                child: AlertDialog(
+                  title: Text(l.newQr),
+                  content: TextField(
+                    controller: ctl,
+                    autofocus: true,
+                    maxLength: 60,
+                    decoration: InputDecoration(labelText: l.qrLabel),
+                  ),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(c), child: Text(l.cancel)),
+                    FilledButton(onPressed: () => Navigator.pop(c, ctl.text.trim()), child: Text(l.add)),
+                  ],
                 ),
-                actions: [
-                  TextButton(onPressed: () => Navigator.pop(c), child: Text(l.cancel)),
-                  FilledButton(onPressed: () => Navigator.pop(c, ctl.text.trim()), child: Text(l.add)),
-                ],
               );
             },
           );

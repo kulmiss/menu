@@ -277,19 +277,22 @@ Future<String?> askPassword(BuildContext context) async {
   final c = TextEditingController();
   return showDialog<String>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(ctx.l.confirmPasswordTitle),
-      content: TextField(
-        controller: c,
-        obscureText: true,
-        autofocus: true,
-        decoration: InputDecoration(labelText: ctx.l.password),
-        onSubmitted: (v) => Navigator.pop(ctx, v),
+    builder: (ctx) => DisposeOnPop(
+      controllers: [c],
+      child: AlertDialog(
+        title: Text(ctx.l.confirmPasswordTitle),
+        content: TextField(
+          controller: c,
+          obscureText: true,
+          autofocus: true,
+          decoration: InputDecoration(labelText: ctx.l.password),
+          onSubmitted: (v) => Navigator.pop(ctx, v),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.l.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, c.text), child: Text(ctx.l.ok)),
+        ],
       ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.l.cancel)),
-        FilledButton(onPressed: () => Navigator.pop(ctx, c.text), child: Text(ctx.l.ok)),
-      ],
     ),
   );
 }

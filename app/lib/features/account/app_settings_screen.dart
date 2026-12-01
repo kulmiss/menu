@@ -24,20 +24,23 @@ class _AppSettingsScreenState extends ConsumerState<AppSettingsScreen> {
     final c = TextEditingController();
     return showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(ctx.l.setPin),
-        content: TextField(
-          controller: c,
-          autofocus: true,
-          obscureText: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
-          decoration: InputDecoration(helperText: ctx.l.pinHint),
+      builder: (ctx) => DisposeOnPop(
+        controllers: [c],
+        child: AlertDialog(
+          title: Text(ctx.l.setPin),
+          content: TextField(
+            controller: c,
+            autofocus: true,
+            obscureText: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+            decoration: InputDecoration(helperText: ctx.l.pinHint),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.l.cancel)),
+            FilledButton(onPressed: () => c.text.length >= 4 ? Navigator.pop(ctx, c.text) : null, child: Text(ctx.l.save)),
+          ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.l.cancel)),
-          FilledButton(onPressed: () => c.text.length >= 4 ? Navigator.pop(ctx, c.text) : null, child: Text(ctx.l.save)),
-        ],
       ),
     );
   }
