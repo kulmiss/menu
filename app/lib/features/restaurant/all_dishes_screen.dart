@@ -87,7 +87,6 @@ class _AllDishesScreenState extends ConsumerState<AllDishesScreen> {
       ),
     );
     final v = double.tryParse(pct.text);
-    pct.dispose();
     if (go == true && v != null && v != 0) await _bulk('price', extra: {'percent': v, if (round > 0) 'round_to': round});
   }
 

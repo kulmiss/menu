@@ -48,24 +48,25 @@ class QrScreen extends ConsumerWidget {
         icon: const Icon(AppIcons.plus),
         label: Text(l.newQr),
         onPressed: () async {
-          final ctl = TextEditingController();
           final label = await showDialog<String>(
             context: context,
-            builder: (c) => AlertDialog(
-              title: Text(l.newQr),
-              content: TextField(
-                controller: ctl,
-                autofocus: true,
-                maxLength: 60,
-                decoration: InputDecoration(labelText: l.qrLabel),
-              ),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(c), child: Text(l.cancel)),
-                FilledButton(onPressed: () => Navigator.pop(c, ctl.text.trim()), child: Text(l.add)),
-              ],
-            ),
+            builder: (c) {
+              final ctl = TextEditingController();
+              return AlertDialog(
+                title: Text(l.newQr),
+                content: TextField(
+                  controller: ctl,
+                  autofocus: true,
+                  maxLength: 60,
+                  decoration: InputDecoration(labelText: l.qrLabel),
+                ),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(c), child: Text(l.cancel)),
+                  FilledButton(onPressed: () => Navigator.pop(c, ctl.text.trim()), child: Text(l.add)),
+                ],
+              );
+            },
           );
-          ctl.dispose();
           if (label == null || label.isEmpty || !context.mounted) return;
           final api = ref.read(apiProvider), container = context.container;
           await runOk(context, () => api.post(path, data: {'label': label}));

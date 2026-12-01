@@ -275,7 +275,7 @@ class _PasswordScreenState extends ConsumerState<PasswordScreen> {
 
 Future<String?> askPassword(BuildContext context) async {
   final c = TextEditingController();
-  final result = await showDialog<String>(
+  return showDialog<String>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(ctx.l.confirmPasswordTitle),
@@ -292,8 +292,6 @@ Future<String?> askPassword(BuildContext context) async {
       ],
     ),
   );
-  c.dispose();
-  return result;
 }
 
 /// Two-step sign-in: turn on (QR + key, then a code), recovery codes, turn off.
