@@ -134,17 +134,20 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final c = TextEditingController(text: ref.read(apiProvider).siteUrl);
     final v = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(ctx.l.serverAddress),
-        content: TextField(
-          controller: c,
-          keyboardType: TextInputType.url,
-          decoration: InputDecoration(hintText: ctx.l.serverHint),
+      builder: (ctx) => DisposeOnPop(
+        controllers: [c],
+        child: AlertDialog(
+          title: Text(ctx.l.serverAddress),
+          content: TextField(
+            controller: c,
+            keyboardType: TextInputType.url,
+            decoration: InputDecoration(hintText: ctx.l.serverHint),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.l.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: Text(ctx.l.save)),
+          ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.l.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: Text(ctx.l.save)),
-        ],
       ),
     );
     if (v != null && v.isNotEmpty) {

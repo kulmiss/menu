@@ -69,42 +69,45 @@ Future<void> editBranch(BuildContext context, WidgetRef ref, J? branch) async {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (c) => StatefulBuilder(
-      builder: (c, set) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(c).bottom),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(branch == null ? l.newBranch : l.edit, style: c.text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: name,
-              autofocus: branch == null,
-              decoration: InputDecoration(labelText: l.branchName),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: address,
-              decoration: InputDecoration(labelText: l.address),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: phone,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(labelText: l.phone),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: maps,
-              keyboardType: TextInputType.url,
-              decoration: InputDecoration(labelText: l.mapsLink),
-            ),
-            if (branch != null && !branch.b('is_default'))
-              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.active), value: active, onChanged: (v) => set(() => active = v)),
-            const SizedBox(height: 12),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.save)),
-          ],
+    builder: (c) => DisposeOnPop(
+      controllers: [name, address, phone, maps],
+      child: StatefulBuilder(
+        builder: (c, set) => Padding(
+          padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(c).bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(branch == null ? l.newBranch : l.edit, style: c.text.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 12),
+              TextField(
+                controller: name,
+                autofocus: branch == null,
+                decoration: InputDecoration(labelText: l.branchName),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: address,
+                decoration: InputDecoration(labelText: l.address),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: phone,
+                keyboardType: TextInputType.phone,
+                decoration: InputDecoration(labelText: l.phone),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: maps,
+                keyboardType: TextInputType.url,
+                decoration: InputDecoration(labelText: l.mapsLink),
+              ),
+              if (branch != null && !branch.b('is_default'))
+                SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.active), value: active, onChanged: (v) => set(() => active = v)),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.save)),
+            ],
+          ),
         ),
       ),
     ),
@@ -391,40 +394,43 @@ class _Tables extends ConsumerWidget {
     final from = TextEditingController(text: '1'), to = TextEditingController(text: '10'), prefix = TextEditingController(text: 'Table');
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
-        title: Text(l.addTables),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: prefix,
-              decoration: InputDecoration(labelText: l.tablesPrefix),
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: from,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: l.tablesFrom),
+      builder: (c) => DisposeOnPop(
+        controllers: [from, to, prefix],
+        child: AlertDialog(
+          title: Text(l.addTables),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: prefix,
+                decoration: InputDecoration(labelText: l.tablesPrefix),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: from,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(labelText: l.tablesFrom),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextField(
-                    controller: to,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: l.tablesTo),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextField(
+                      controller: to,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(labelText: l.tablesTo),
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.add)),
           ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.add)),
-        ],
       ),
     );
     if (ok != true || !context.mounted) return;

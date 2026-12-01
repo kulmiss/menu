@@ -432,3 +432,32 @@ Future<void> openExternal(BuildContext context, String url) async {
   }
   await launchUrl(uri, mode: LaunchMode.externalApplication);
 }
+
+/// Disposes a dialog's or sheet's [controllers] when its route leaves the tree
+/// — after the close animation, and after the text field has cancelled its own
+/// callbacks. Disposing right after `await showDialog(...)` is too early: an
+/// autofocus field's caret callback can still fire a frame later and crash on
+/// the disposed controller. Wrap the dialog's body: `DisposeOnPop(controllers:
+/// [c], child: AlertDialog(...))`.
+class DisposeOnPop extends StatefulWidget {
+  const DisposeOnPop({super.key, required this.controllers, required this.child});
+
+  final List<TextEditingController> controllers;
+  final Widget child;
+
+  @override
+  State<DisposeOnPop> createState() => _DisposeOnPopState();
+}
+
+class _DisposeOnPopState extends State<DisposeOnPop> {
+  @override
+  void dispose() {
+    for (final c in widget.controllers) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
