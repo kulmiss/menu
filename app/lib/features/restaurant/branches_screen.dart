@@ -442,10 +442,7 @@ class _Tables extends ConsumerWidget {
     to.dispose();
     prefix.dispose();
     final api = ref.read(apiProvider), container = context.container;
-    await runOk(
-      context,
-      () => api.post(tenantPath(t.id, 'branches/$branchId/tables'), data: data),
-    );
+    await runOk(context, () => api.post(tenantPath(t.id, 'branches/$branchId/tables'), data: data));
     container
       ..invalidate(cachedProvider(tenantPath(t.id, 'branches/$branchId/tables')))
       ..invalidate(cachedProvider(tenantPath(t.id, 'branches')));
