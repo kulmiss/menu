@@ -27,7 +27,7 @@ jobs:
       guest: ${{ steps.f.outputs.guest }}
       landing: ${{ steps.f.outputs.landing }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # The VS Code "Deploy" scripts (docs/deploy.md 3a): they must at least parse and pass shellcheck.
@@ -38,7 +38,7 @@ jobs:
           pwsh -NoProfile -Command '$e = $null; [System.Management.Automation.Language.Parser]::ParseFile("scripts/deploy/deploy.ps1", [ref]$null, [ref]$e) | Out-Null; if ($e) { $e | ForEach-Object { Write-Error $_.Message }; exit 1 }'
           python3 -c "import json; json.load(open('deploy.config.example.json')); json.load(open('.vscode/tasks.json'))"
       - id: f
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         with:
           filters: |
             backend:
@@ -118,7 +118,7 @@ jobs:
       DB_USERNAME: root
       DB_PASSWORD: root
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.3"
@@ -155,11 +155,11 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           package_json_file: frontend/package.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -266,13 +266,13 @@ jobs:
       DEMO_MENU_PRICE_PERIOD: ${{ matrix.banner == 'price-period' && '1' || '0' }}
       DEMO_MENU_SPECIALS: ${{ matrix.banner == 'no-banner-no-specials' && '0' || '1' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.3"
           extensions: gd, intl, pdo_mysql, zip, exif, bcmath
           coverage: none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install dependencies
@@ -338,7 +338,7 @@ jobs:
           PY
       - name: Lighthouse reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lighthouse-${{ matrix.style }}-${{ matrix.banner }}
           path: /tmp/lhci
@@ -374,13 +374,13 @@ jobs:
       DB_PASSWORD: root
       APP_URL: http://localhost:8125
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.3"
           extensions: gd, intl, pdo_mysql, zip, exif, bcmath
           coverage: none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install dependencies
@@ -444,7 +444,7 @@ jobs:
           PY
       - name: Lighthouse reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lighthouse-landing
           path: |

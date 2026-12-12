@@ -38,16 +38,16 @@ jobs:
       DB_PASSWORD: root
       APP_URL: http://localhost:8123
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.3"
           extensions: gd, intl, pdo_mysql, zip, exif, bcmath
           coverage: none
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           package_json_file: frontend/package.json
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
