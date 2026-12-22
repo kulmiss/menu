@@ -48,6 +48,25 @@ it('suspends a restaurant (menu unavailable) and brings it back', function () {
     $this->get('/'.$tenant->slug)->assertOk();
 });
 
+it('clears a stale suspension when a suspended restaurant is blocked then unblocked (owner, 2026-12-22)', function () {
+    $admin = superAdmin();
+    [$owner, $tenant] = member(Role::Owner);
+    sampleMenu($tenant);
+
+    // A restaurant can be suspended (e.g. unpaid), then blocked (e.g. abuse). When the block is
+    // lifted the restaurant is active again, so the public menu must come back — a leftover
+    // suspended_at must not keep guests locked out.
+    $this->actingAs($admin)->postJson(p("restaurants/{$tenant->id}/suspend"), ['reason' => 'Unpaid invoice'], idem())->assertOk();
+    $this->actingAs($admin)->postJson(p("restaurants/{$tenant->id}/block"), ['reason' => 'Fraud report'], idem())->assertOk();
+    $this->actingAs($admin)->postJson(p("restaurants/{$tenant->id}/unblock"), [], idem())->assertOk()->assertJsonPath('data.status', 'active');
+
+    $tenant->refresh();
+    expect($tenant->status)->toBe(Tenant::STATUS_ACTIVE)
+        ->and($tenant->suspended_at)->toBeNull()
+        ->and($tenant->blocked_at)->toBeNull();
+    $this->get('/'.$tenant->slug)->assertOk();
+});
+
 it('blocks a restaurant: owner sees a card, guests get 404, writes are refused, then brings it back', function () {
     $admin = superAdmin();
     [$owner, $tenant] = member(Role::Owner);

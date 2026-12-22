@@ -328,7 +328,8 @@ class RestaurantController extends Controller
     {
         $tenant = Tenant::findOrFail($restaurant);
         $data = $request->validate(['reason' => ['required', 'string', 'max:300']]);
-        $tenant->forceFill(['status' => Tenant::STATUS_SUSPENDED, 'suspended_at' => now(), 'suspended_reason' => $data['reason']])->save();
+        // status is a single state, so clear the blocked pair when moving to suspended.
+        $tenant->forceFill(['status' => Tenant::STATUS_SUSPENDED, 'suspended_at' => now(), 'suspended_reason' => $data['reason'], 'blocked_at' => null, 'blocked_reason' => null])->save();
         MenuPageCache::forget($tenant);
         $this->activity->log('platform.restaurant_suspended', $tenant, ['reason' => ['to' => $data['reason']]], null);
         Notification::send($tenant->ownerUsers(), new RestaurantStatusNotification('suspended', $tenant, $data['reason']));
@@ -339,7 +340,8 @@ class RestaurantController extends Controller
     public function unsuspend(int $restaurant): JsonResponse
     {
         $tenant = Tenant::findOrFail($restaurant);
-        $tenant->forceFill(['status' => Tenant::STATUS_ACTIVE, 'suspended_at' => null, 'suspended_reason' => null])->save();
+        // Active means neither suspended nor blocked, so clear both pairs.
+        $tenant->forceFill(['status' => Tenant::STATUS_ACTIVE, 'suspended_at' => null, 'suspended_reason' => null, 'blocked_at' => null, 'blocked_reason' => null])->save();
         MenuPageCache::forget($tenant);
         $this->activity->log('platform.restaurant_unsuspended', $tenant, null, null);
         Notification::send($tenant->ownerUsers(), new RestaurantStatusNotification('unsuspended', $tenant));
@@ -352,7 +354,8 @@ class RestaurantController extends Controller
     {
         $tenant = Tenant::findOrFail($restaurant);
         $data = $request->validate(['reason' => ['required', 'string', 'max:300']]);
-        $tenant->forceFill(['status' => Tenant::STATUS_BLOCKED, 'blocked_at' => now(), 'blocked_reason' => $data['reason']])->save();
+        // status is a single state, so clear the suspended pair when moving to blocked.
+        $tenant->forceFill(['status' => Tenant::STATUS_BLOCKED, 'blocked_at' => now(), 'blocked_reason' => $data['reason'], 'suspended_at' => null, 'suspended_reason' => null])->save();
         MenuPageCache::forget($tenant);
         $this->activity->log('platform.restaurant_blocked', $tenant, ['reason' => ['to' => $data['reason']]], null);
         Notification::send($tenant->ownerUsers(), new RestaurantStatusNotification('blocked', $tenant, $data['reason']));
@@ -363,7 +366,8 @@ class RestaurantController extends Controller
     public function unblock(int $restaurant): JsonResponse
     {
         $tenant = Tenant::findOrFail($restaurant);
-        $tenant->forceFill(['status' => Tenant::STATUS_ACTIVE, 'blocked_at' => null, 'blocked_reason' => null])->save();
+        // Active means neither suspended nor blocked, so clear both pairs.
+        $tenant->forceFill(['status' => Tenant::STATUS_ACTIVE, 'blocked_at' => null, 'blocked_reason' => null, 'suspended_at' => null, 'suspended_reason' => null])->save();
         MenuPageCache::forget($tenant);
         $this->activity->log('platform.restaurant_unblocked', $tenant, null, null);
         Notification::send($tenant->ownerUsers(), new RestaurantStatusNotification('unblocked', $tenant));
