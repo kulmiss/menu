@@ -68,9 +68,21 @@ String minorToText(int? minor) {
   return minor % 100 == 0 ? '${minor ~/ 100}' : (minor / 100).toStringAsFixed(2);
 }
 
+/// "120", "120.5", "120,50" → minor units, as the website reads them
+/// (frontend money.ts parseMoney): a comma is the decimal point and there are
+/// at most two decimals, so "1,250" is not a price (it was saved as Br 1.25).
+/// Blank or anything else → null.
 int? textToMinor(String text) {
-  final v = double.tryParse(text.replaceAll(',', '.').trim());
-  return v == null ? null : (v * 100).round();
+  final clean = text.replaceAll(RegExp(r'\s'), '').replaceFirst(',', '.');
+  if (!RegExp(r'^\d+(\.\d{0,2})?$').hasMatch(clean)) return null;
+  return (double.parse(clean) * 100).round();
+}
+
+/// Error for a price field: blank is fine unless [required].
+String? priceError(BuildContext context, String? text, {bool required = false}) {
+  final t = (text ?? '').trim();
+  if (t.isEmpty) return required ? context.l.requiredField : null;
+  return textToMinor(t) == null ? context.l.priceInvalid : null;
 }
 
 class DishEditorScreen extends StatelessWidget {
@@ -541,6 +553,7 @@ class _DishEditorState extends ConsumerState<DishEditor> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
             decoration: InputDecoration(labelText: l.price, suffixText: currency),
+            validator: (v) => priceError(context, v),
           )
         else ...[
           for (var i = 0; i < _sizes.length; i++)
@@ -565,7 +578,7 @@ class _DishEditorState extends ConsumerState<DishEditor> {
                       readOnly: locked,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(labelText: l.price),
-                      validator: (v) => textToMinor(v ?? '') == null ? l.requiredField : null,
+                      validator: (v) => priceError(context, v, required: true),
                     ),
                   ),
                   if (!locked) IconButton(tooltip: l.delete, onPressed: () => setState(() => _sizes.removeAt(i)), icon: const Icon(AppIcons.x)),

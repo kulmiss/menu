@@ -51,6 +51,7 @@
   },
   "confirmDeleteBody": "This can't be undone.",
   "requiredField": "Required",
+  "priceInvalid": "Enter a price like 120 or 120.50.",
   "signInTitle": "Sign in to Menu Admin",
   "signInSubtitle": "For restaurant teams and the platform admin",
   "email": "E-mail",
