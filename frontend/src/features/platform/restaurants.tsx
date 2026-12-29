@@ -34,6 +34,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { type Col, DataTable, type TableFilter } from '@/components/data-table'
 import { MENU_STYLES } from '@/features/appearance/api'
+import { parseMoney } from '@/features/menu/money'
 import {
   FEATURES,
   type Restaurant,
@@ -713,13 +714,17 @@ function RestaurantSheet({ id, onClose }: { id: number; onClose: () => void }) {
                 className='grid gap-2 sm:grid-cols-[1fr_1fr_5rem]'
                 onSubmit={async (e) => {
                   e.preventDefault()
+                  // Read like a menu price: "1,500" is not 15.00 (a comma is the decimal point).
+                  const amount = parseMoney(pay.amount)
+                  if (amount === null || Number.isNaN(amount)) {
+                    setErrors({ amount_minor: t('menu.price_invalid') })
+                    return
+                  }
                   const ok = await run(
                     'post',
                     `restaurants/${id}/payments`,
                     {
-                      amount_minor: Math.round(
-                        Number(pay.amount.replace(',', '.')) * 100
-                      ),
+                      amount_minor: amount,
                       method: pay.method,
                       reference: pay.reference || null,
                       months: Number(pay.months),

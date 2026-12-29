@@ -187,6 +187,45 @@ describe('Super Admin screens', () => {
       })
   })
 
+  it('does not record "1,500" as 15.00: the amount is read like a menu price', async () => {
+    fake = fakeApi({
+      'GET /super/restaurants': { data: { data: [restaurant] } },
+      'GET /super/plans': { data: { data: [] } },
+      'GET /super/restaurants/7': {
+        data: {
+          data: {
+            ...restaurant,
+            members: [],
+            features: {},
+            overrides: {},
+            payments: [],
+            counts: { menus: 1, items: 20, branches: 1, views_30d: 80 },
+          },
+        },
+      },
+      'POST /super/restaurants/7/payments': {
+        status: 201,
+        data: { data: {} },
+      },
+    })
+    const screen = await renderWithQuery(<RestaurantsPage />, { me: admin })
+    await userEvent.click(screen.getByRole('button', { name: 'Sahan Grill' }))
+    const amount = screen.getByLabelText('Amount (SOS)')
+    await userEvent.type(amount, '1,500')
+    await userEvent.click(screen.getByRole('button', { name: 'Record' }))
+    await expect
+      .element(screen.getByText('Enter a price like 120 or 120.50.'))
+      .toBeVisible()
+    expect(fake.calls.some((c) => c.method === 'POST')).toBe(false)
+
+    await userEvent.clear(amount)
+    await userEvent.type(amount, '1500,50')
+    await userEvent.click(screen.getByRole('button', { name: 'Record' }))
+    await expect
+      .poll(() => fake.calls.find((c) => c.method === 'POST')?.data)
+      .toMatchObject({ amount_minor: 150050 })
+  })
+
   it('resends the set-password e-mail to the owner', async () => {
     fake = fakeApi({
       'GET /super/restaurants': { data: { data: [restaurant] } },
