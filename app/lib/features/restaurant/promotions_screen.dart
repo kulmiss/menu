@@ -108,8 +108,8 @@ class _PromotionSheet extends ConsumerStatefulWidget {
 }
 
 class _PromotionSheetState extends ConsumerState<_PromotionSheet> {
-  late final _title = TextEditingController(text: widget.promotion?.t('title'));
-  late final _body = TextEditingController(text: widget.promotion?.t('body'));
+  late final _title = TextEditingController(text: mainText(ref, widget.promotion?['title']));
+  late final _body = TextEditingController(text: mainText(ref, widget.promotion?['body']));
   late int? _media = widget.promotion?.o('media').iN('id');
   late String? _mediaUrl = widget.promotion?.photo('media');
   late String? _starts = widget.promotion?.sn('starts_at');
@@ -332,7 +332,7 @@ class PricePeriodEditor extends ConsumerStatefulWidget {
 }
 
 class _PricePeriodEditorState extends ConsumerState<PricePeriodEditor> {
-  late final _name = TextEditingController(text: widget.period?.t('name') ?? 'Happy hour');
+  late final _name = TextEditingController(text: widget.period == null ? 'Happy hour' : mainText(ref, widget.period!['name']));
   late final Set<int> _days = (widget.period?.ints('weekdays') ?? [1, 2, 3, 4, 5]).toSet();
   late String _start = widget.period?.s('starts_at') ?? '16:00';
   late String _end = widget.period?.s('ends_at') ?? '18:00';

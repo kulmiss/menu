@@ -152,9 +152,9 @@ class _DishEditorState extends ConsumerState<DishEditor> {
 
   void _fill(J item) {
     _item = item;
-    _name.text = item.t('name');
-    _summary.text = item.t('summary');
-    _description.text = item.t('description');
+    _name.text = mainText(ref, item['name']);
+    _summary.text = mainText(ref, item['summary']);
+    _description.text = mainText(ref, item['description']);
     _price.text = minorToText(item.iN('price_minor'));
     _calories.text = item.iN('calories')?.toString() ?? '';
     _prep.text = item.iN('prep_minutes')?.toString() ?? '';
@@ -164,7 +164,7 @@ class _DishEditorState extends ConsumerState<DishEditor> {
     _useSizes = variants.isNotEmpty;
     _sizes
       ..clear()
-      ..addAll([for (final v in variants) _SizeRow(id: v.i('id'), name: v.t('name'), price: minorToText(v.i('price_minor')), old: v['name'])]);
+      ..addAll([for (final v in variants) _SizeRow(id: v.i('id'), name: mainText(ref, v['name']), price: minorToText(v.i('price_minor')), old: v['name'])]);
     _addons = item.ints('addon_group_ids').toSet();
     _tags = item.ints('tag_ids').toSet();
     _allergens = {for (final a in (item['allergens'] as List? ?? const [])) '$a'};

@@ -64,8 +64,8 @@ class _ProfileState extends ConsumerState<_Profile> {
 
   void _fill(J d) {
     _data = d;
-    c('description').text = d.t('description');
-    c('address').text = d.t('address');
+    c('description').text = mainText(ref, d['description']);
+    c('address').text = mainText(ref, d['address']);
     for (final k in ['maps_url', 'phone', 'whatsapp', 'telegram', 'email', 'wifi_name', 'wifi_password']) {
       c(k).text = d.s(k);
     }

@@ -45,6 +45,21 @@ Future<void> dishesChanged(Object ref, int tenantId) => invalidatePrefixes(ref, 
 /// The restaurant's main language for translated fields ({"en": "…"}).
 String mainLocale(WidgetRef ref) => ref.read(tenantProvider)?.json['default_locale'] as String? ?? 'en';
 
+/// Text to edit: the restaurant's main language, else any filled language — the
+/// language [translated] saves into (as the website's frontend menu/text.ts tr).
+/// Not [tr]: that shows English first, and saving English as the main language
+/// lost the main-language text.
+String mainText(WidgetRef ref, Object? value) {
+  if (value is String) return value;
+  if (value is! Map) return '';
+  final main = value[mainLocale(ref)];
+  if (main is String) return main;
+  for (final x in value.values) {
+    if (x is String && x.isNotEmpty) return x;
+  }
+  return '';
+}
+
 /// Keeps other languages when the main one is edited.
 Map<String, String> translated(WidgetRef ref, Object? old, String value) {
   final m = <String, String>{if (old is Map) ...old.map((k, v) => MapEntry('$k', '$v'))};

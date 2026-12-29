@@ -52,7 +52,7 @@ class MenuActions extends ConsumerWidget {
             final id = await createMenu(context, ref);
             if (context.mounted) onChanged(id);
           case 'rename':
-            final name = await askText(context, title: context.l.renameMenu, label: context.l.menuName, initial: m!.t('name'));
+            final name = await askText(context, title: context.l.renameMenu, label: context.l.menuName, initial: mainText(ref, m!['name']));
             if (name != null && context.mounted) {
               await runAction(context, () => api.patch(tenantPath(t.id, 'menus/${m.i('id')}'), data: {'name': translated(ref, m['name'], name)}));
               await _reloadMenus(container, t.id);
@@ -127,7 +127,7 @@ class CategoryActions extends ConsumerWidget {
       onSelected: (v) async {
         switch (v) {
           case 'rename':
-            final name = await askText(context, title: context.l.renameCategory, label: context.l.categoryName, initial: category.t('name'));
+            final name = await askText(context, title: context.l.renameCategory, label: context.l.categoryName, initial: mainText(ref, category['name']));
             if (name != null && context.mounted) {
               await runAction(context, () => api.patch(tenantPath(t.id, 'categories/$id'), data: {'name': translated(ref, category['name'], name)}));
             }
