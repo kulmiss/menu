@@ -10,7 +10,7 @@ import '../../core/providers.dart';
 import '../../core/util/json.dart';
 import '../../core/widgets/kit.dart';
 import '../../core/widgets/net_image.dart';
-import 'dish_editor_screen.dart' show minorToText, textToMinor;
+import 'dish_editor_screen.dart' show minorToText, priceError, textToMinor;
 import 'menu_data.dart';
 
 /// Quick edits in bottom sheets (redesign 2026-11): the top jobs without
@@ -241,7 +241,7 @@ class _PriceFormState extends ConsumerState<_PriceForm> {
         }
       }
     }
-    String? check(String? s) => textToMinor(s ?? '') == null || textToMinor(s!)! < 0 ? context.l.price : null;
+    String? check(String? s) => priceError(context, s, required: true);
     Widget field(TextEditingController c, String label, {bool focus = false}) => TextFormField(
       controller: c,
       autofocus: focus,

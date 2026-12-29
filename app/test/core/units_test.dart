@@ -78,6 +78,14 @@ void main() {
     expect(textToMinor('12.5'), 1250);
     expect(textToMinor('12,50'), 1250);
     expect(textToMinor('abc'), isNull);
+    // As the website (frontend money.ts parseMoney): a comma is the decimal point, at most two decimals.
+    expect(textToMinor('1,250'), isNull, reason: 'not Br 1.25');
+    expect(textToMinor('1.255'), isNull);
+    expect(textToMinor('1.2.3'), isNull);
+    expect(textToMinor(''), isNull);
+    expect(textToMinor(' 1 200 '), 120000);
+    expect(textToMinor('120,50'), 12050);
+    expect(textToMinor('12.'), 1200);
     expect(minorToText(6000), '60');
     expect(minorToText(1250), '12.50');
   });

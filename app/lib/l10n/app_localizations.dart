@@ -337,6 +337,12 @@ abstract class L {
   /// **'Required'**
   String get requiredField;
 
+  /// No description provided for @priceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price like 120 or 120.50.'**
+  String get priceInvalid;
+
   /// No description provided for @signInTitle.
   ///
   /// In en, this message translates to:

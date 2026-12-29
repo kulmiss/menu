@@ -137,6 +137,9 @@ class LEn extends L {
   String get requiredField => 'Required';
 
   @override
+  String get priceInvalid => 'Enter a price like 120 or 120.50.';
+
+  @override
   String get signInTitle => 'Sign in to Menu Admin';
 
   @override

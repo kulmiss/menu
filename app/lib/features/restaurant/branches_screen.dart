@@ -8,7 +8,7 @@ import '../../core/providers.dart';
 import '../../core/util/files.dart';
 import '../../core/util/json.dart';
 import '../../core/widgets/kit.dart';
-import 'dish_editor_screen.dart' show minorToText, textToMinor;
+import 'dish_editor_screen.dart' show minorToText, priceError, textToMinor;
 
 /// Branches, their tables, and branch prices / hidden / sold out per branch.
 class BranchesScreen extends ConsumerWidget {
@@ -215,6 +215,23 @@ class _BranchPricesState extends ConsumerState<_BranchPrices> {
   bool _busy = false;
   String _q = '';
 
+  /// What was typed in each price field ("41" or "41/7" for a size), so a price
+  /// that can't be read keeps its error and keeps Save off, also while its dish is folded.
+  final Map<String, String> _typed = {};
+  final Set<String> _bad = {};
+
+  /// A price field changed: the price, or no price ("same as menu"); unreadable → error, nothing saved.
+  int? _typedPrice(String key, String text) {
+    _typed[key] = text;
+    _dirty = true;
+    if (text.trim().isNotEmpty && textToMinor(text) == null) {
+      _bad.add(key);
+      return null;
+    }
+    _bad.remove(key);
+    return text.trim().isEmpty ? null : textToMinor(text);
+  }
+
   Map<String, dynamic> _row(int itemId) =>
       _rows!.putIfAbsent(itemId, () => {'item_id': itemId, 'price_minor': null, 'is_sold_out': null, 'is_hidden': null, 'sizes': <String, int>{}});
 
@@ -269,7 +286,7 @@ class _BranchPricesState extends ConsumerState<_BranchPrices> {
                 ),
               ),
               const SizedBox(width: 8),
-              FilledButton(onPressed: _dirty && !_busy ? _save : null, child: Text(l.save)),
+              FilledButton(onPressed: _dirty && !_busy && _bad.isEmpty ? _save : null, child: Text(l.save)),
             ],
           ),
         ),
@@ -319,14 +336,20 @@ class _BranchPricesState extends ConsumerState<_BranchPrices> {
                     _PriceField(
                       label: l.branchPrice,
                       hint: '${l.samePrice} (${formatMoney(d.iN('price_minor'), '')})',
-                      value: price,
-                      onChanged: (v) => setState(() {
-                        _row(d.i('id'))['price_minor'] = v;
-                        _dirty = true;
-                      }),
+                      text: _typed['${d.i('id')}'] ?? minorToText(price),
+                      onChanged: (v) => setState(() => _row(d.i('id'))['price_minor'] = _typedPrice('${d.i('id')}', v)),
                     ),
                   if (can.editPrices && d.i('sizes') > 0)
-                    _SizePrices(itemId: d.i('id'), sizes: (_row(d.i('id'))['sizes'] as Map<String, int>), onChanged: () => setState(() => _dirty = true)),
+                    _SizePrices(
+                      itemId: d.i('id'),
+                      sizes: (_row(d.i('id'))['sizes'] as Map<String, int>),
+                      typed: _typed,
+                      onChanged: (key, text) {
+                        int? price;
+                        setState(() => price = _typedPrice(key, text));
+                        return price;
+                      },
+                    ),
                 ],
               );
             },
@@ -338,27 +361,33 @@ class _BranchPricesState extends ConsumerState<_BranchPrices> {
 }
 
 class _PriceField extends StatelessWidget {
-  const _PriceField({required this.label, required this.hint, required this.value, required this.onChanged});
+  const _PriceField({required this.label, required this.hint, required this.text, required this.onChanged});
   final String label;
   final String hint;
-  final int? value;
-  final ValueChanged<int?> onChanged;
+  final String text;
+  final ValueChanged<String> onChanged;
 
   @override
   Widget build(BuildContext context) => TextFormField(
-    initialValue: minorToText(value),
+    initialValue: text,
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
     decoration: InputDecoration(labelText: label, hintText: hint),
-    onChanged: (v) => onChanged(v.trim().isEmpty ? null : textToMinor(v)),
+    // Always: a folded dish opened again still shows why Save is off. Blank is fine ("same as menu").
+    autovalidateMode: AutovalidateMode.always,
+    validator: (v) => priceError(context, v),
+    onChanged: onChanged,
   );
 }
 
 class _SizePrices extends ConsumerWidget {
-  const _SizePrices({required this.itemId, required this.sizes, required this.onChanged});
+  const _SizePrices({required this.itemId, required this.sizes, required this.typed, required this.onChanged});
   final int itemId;
   final Map<String, int> sizes;
-  final VoidCallback onChanged;
+  final Map<String, String> typed;
+
+  /// Field key ("41/7") and what was typed; returns the price to keep, or null.
+  final int? Function(String key, String text) onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -373,10 +402,10 @@ class _SizePrices extends ConsumerWidget {
             child: _PriceField(
               label: v.t('name'),
               hint: '${context.l.samePrice} (${formatMoney(v.i('price_minor'), '')})',
-              value: sizes['${v.i('id')}'],
-              onChanged: (p) {
+              text: typed['$itemId/${v.i('id')}'] ?? minorToText(sizes['${v.i('id')}']),
+              onChanged: (text) {
+                final p = onChanged('$itemId/${v.i('id')}', text);
                 p == null ? sizes.remove('${v.i('id')}') : sizes['${v.i('id')}'] = p;
-                onChanged();
               },
             ),
           ),
