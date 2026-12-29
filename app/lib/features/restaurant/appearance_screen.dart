@@ -41,17 +41,21 @@ const _styleFlags = {
   'garden': ['show_decoration'],
   'coastal': ['show_decoration'],
   'luxe': ['show_decoration'],
+  // R–T (website QUESTIONS #243): the same as M–Q.
+  'burger': ['show_decoration'],
+  'injera': ['show_decoration'],
+  'juice': ['show_decoration'],
 };
 
-/// Styles with "Menu direction": H and M–Q (website QUESTIONS #229, #232).
-const _directionStyles = {'arabic', 'coffee', 'grill', 'garden', 'coastal', 'luxe'};
+/// Styles with "Menu direction": H and M–T (website QUESTIONS #229, #232, #243; TenantAppearance::DIRECTION_STYLES).
+const _directionStyles = {'arabic', 'coffee', 'grill', 'garden', 'coastal', 'luxe', 'burger', 'injera', 'juice'};
 
 /// Style options that are on until the restaurant turns them off.
 const _onByDefault = {'show_decoration'};
 const _directions = ['auto', 'ltr', 'rtl'];
 const _palette = ['#0F766E', '#C2410C', '#B91C1C', '#7C3AED', '#1D4ED8', '#15803D', '#A16207', '#0F172A'];
 
-/// Styles A–Q, colour, font, logo/banner, switches, with a LIVE preview of
+/// Styles A–T, colour, font, logo/banner, switches, with a LIVE preview of
 /// the real customer menu (QUESTIONS M20).
 class AppearanceScreen extends ConsumerStatefulWidget {
   const AppearanceScreen({super.key});
@@ -108,7 +112,7 @@ class _AppearanceScreenState extends ConsumerState<AppearanceScreen> {
     _ => context.l.show_other_branches,
   };
 
-  /// Guest-menu styles A–Q in picker order (website TenantAppearance::STYLES).
+  /// Guest-menu styles A–T in picker order (website TenantAppearance::STYLES).
   static const menuStyles = [
     'editorial',
     'grid',
@@ -127,6 +131,9 @@ class _AppearanceScreenState extends ConsumerState<AppearanceScreen> {
     'garden',
     'coastal',
     'luxe',
+    'burger',
+    'injera',
+    'juice',
   ];
 
   String _styleLabel(String s) => switch (s) {
@@ -147,6 +154,9 @@ class _AppearanceScreenState extends ConsumerState<AppearanceScreen> {
     'garden' => context.l.style_garden,
     'coastal' => context.l.style_coastal,
     'luxe' => context.l.style_luxe,
+    'burger' => context.l.style_burger,
+    'injera' => context.l.style_injera,
+    'juice' => context.l.style_juice,
     // A style added on the server later: its own name until the app knows it.
     _ => s,
   };

@@ -1148,6 +1148,15 @@ class LEn extends L {
   String get style_luxe => 'Q · Fine Dining';
 
   @override
+  String get style_burger => 'R · Burger & Pizza';
+
+  @override
+  String get style_injera => 'S · Injera & Tibs';
+
+  @override
+  String get style_juice => 'T · Juice & Drinks';
+
+  @override
   String get styleOptions => 'Options for this style';
 
   @override
