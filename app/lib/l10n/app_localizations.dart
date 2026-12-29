@@ -2299,6 +2299,24 @@ abstract class L {
   /// **'Q · Fine Dining'**
   String get style_luxe;
 
+  /// No description provided for @style_burger.
+  ///
+  /// In en, this message translates to:
+  /// **'R · Burger & Pizza'**
+  String get style_burger;
+
+  /// No description provided for @style_injera.
+  ///
+  /// In en, this message translates to:
+  /// **'S · Injera & Tibs'**
+  String get style_injera;
+
+  /// No description provided for @style_juice.
+  ///
+  /// In en, this message translates to:
+  /// **'T · Juice & Drinks'**
+  String get style_juice;
+
   /// No description provided for @styleOptions.
   ///
   /// In en, this message translates to:
